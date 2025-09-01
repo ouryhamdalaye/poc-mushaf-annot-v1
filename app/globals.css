@@ -24,3 +24,36 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.annot--highlight {
+  background: rgba(255, 215, 0, .35);
+  border-radius: .2em;
+  padding: 0 .08em;
+}
+
+.annot--underline {
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-decoration-thickness: from-font;
+}
+
+/* New color-coded annotations */
+.annot--faute {
+  background: rgba(239, 68, 68, 0.15);
+  outline: 2px solid rgba(239, 68, 68, 0.6);
+  outline-offset: 2px;
+  border-radius: .2em;
+  padding: 0 .08em;
+}
+
+.annot--hesitation {
+  background: rgba(245, 158, 11, 0.2);
+  border-radius: .2em;
+  padding: 0 .08em;
+}
+
+.annot--tajweed {
+  background: rgba(59, 130, 246, 0.18);
+  border-radius: .2em;
+  padding: 0 .08em;
+}

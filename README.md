@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# POC Mushaf Page + Annotations (Next.js App Router)
 
-## Getting Started
+## Stack
+- Next.js App Router
+- React + TypeScript
+- Local mock data in `/data`
+- Persistence via `localStorage`
 
-First, run the development server:
+## Scripts
+- `npm run dev` — start dev server
+- `npm run build` — production build
+- `npm run start` — run production server
+- `npm run typecheck` — TypeScript check
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Data
+- `data/surah.meta.json` — surah metadata
+- `data/page.map.json` — verse key (S:A) → page number
+- `data/verses.sample.json` — tokenized verse words for sample surahs
+
+## Features implemented
+- Page `/mushaf` with selectors (Sourate, Ayah début, Ayah fin) and button “Ouvrir”
+- Page computation from `page.map.json` (tabs if multiple pages)
+- Text rendering per verse, each word as `<span>` with `data-verse` and `data-word-index`
+- Click word → context menu: Surligner / Souligner / Retirer
+- Annotations persisted per page in `localStorage` with classes `annot--highlight` and `annot--underline`
+- Tooltip on annotated words
+- Session snapshot save/reopen and JSON export
+
+## How annotations are stored
+Key per page: `annotations:page:<pageNumber>` → `Annotation[]`
+
+```ts
+type Annotation = {
+  verseKey: string; // "1:1"
+  wordIndex: number; // 0-based
+  type: 'highlight' | 'underline';
+  createdAt: string; // ISO
+}
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Session snapshot
+Stored under `mushaf:sessions` list.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+```ts
+type SessionSnapshot = {
+  id: string;
+  createdAt: string;
+  selection: { surah: number; fromAyah: number; toAyah: number };
+  pages: number[];
+  annotationsByPage: Record<number, Annotation[]>;
+}
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Usage
+1. `npm install`
+2. `npm run dev`
+3. Open `/mushaf`, select a range, click “Ouvrir”
+4. Click a word to annotate; refresh to verify persistence
+5. Save session and reopen later; export annotations as JSON
 
-## Learn More
+## Styling
+Minimal Tailwind and CSS in `app/globals.css`. Arabic text is rendered with `dir="rtl"` and natural wrapping.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Assumptions
+- Sample data covers a subset of surahs/pages; code is designed to scale with more data.
+- No backend is used; persistence is local only.
